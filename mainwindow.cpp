@@ -899,7 +899,7 @@ void MainWindow::timerSlot()
     // Run startup checks
     static bool has_run_start_checks = false;
     if (!has_run_start_checks) {
-        if (mSettings.contains("introVersion")) {
+    /*    if (mSettings.contains("introVersion")) {
             if (mSettings.value("introVersion").toInt() != VT_INTRO_VERSION) {
                 mSettings.setValue("intro_done", false);
             }
@@ -922,7 +922,7 @@ void MainWindow::timerSlot()
                                   tr("You have not finished the VESC Tool introduction. You must do that "
                                      "in order to use VESC Tool."));
             QCoreApplication::quit();
-        }
+        }*/
 
         has_run_start_checks = true;
         checkUdev();
