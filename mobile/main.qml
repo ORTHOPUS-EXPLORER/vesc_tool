@@ -144,6 +144,12 @@ ApplicationWindow {
                     canScreen.scanIfEmpty()
                 }
             }
+
+            onVisibleChanged: {
+                if (visible) {
+                    canScreen.scanIfEmpty()
+                }
+            }
         }
     }
 
