@@ -3008,6 +3008,8 @@ void VescInterface::CANbusDataAvailable()
     unsigned short rxbuf_len = 0;
     unsigned short crc;
     char commands_send;
+    if(!mCanDevice)
+        return;
 
     while (mCanDevice->framesAvailable() > 0) {
         frame = mCanDevice->readFrame();
@@ -3388,8 +3390,8 @@ void VescInterface::packetDataToSend(QByteArray &data)
                 }
 
                 end_a = i + 7;
-
-                payload[0] = char(i);
+                payload.clear();
+                payload.append(char(i));
                 payload.append(data.left(7));
                 data.remove(0,7);
                 frame.setPayload(payload);
@@ -3399,12 +3401,13 @@ void VescInterface::packetDataToSend(QByteArray &data)
                 mCanDevice->writeFrame(frame);
                 mCanDevice->waitForFramesWritten(5);
 //                QThread::msleep(5);
-                payload.clear();
             }
 
             for (int i = end_a;i < len;i += 6) {
-                payload[0] = char(i >> 8);
-                payload[1] = char(i & 0xFF);
+                payload.clear();
+
+                payload.append(char(i >> 8));
+                payload.append(char(i & 0xFF));
 
                 payload.append(data.left(6));
                 data.remove(0,6);
@@ -3415,9 +3418,10 @@ void VescInterface::packetDataToSend(QByteArray &data)
                 mCanDevice->writeFrame(frame);
                 mCanDevice->waitForFramesWritten(5);
 //                QThread::msleep(5);
-                payload.clear();
             }
 
+            payload.clear();
+            payload.resize(6);
             payload[0] = char(254); // vesc tool node ID
             payload[1] = char(0); // process
             payload[2] = char(len >> 8);
