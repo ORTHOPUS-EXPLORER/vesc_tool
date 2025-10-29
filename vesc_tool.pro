@@ -83,7 +83,7 @@ DEFINES += HAS_POS
     # Serial port available
     DEFINES += HAS_SERIALPORT
 !macos: {
-      DEFINES += HAS_GAMEPAD
+      #DEFINES += HAS_GAMEPAD
     }
   }
 }

@@ -86,11 +86,11 @@ void BleUart::startConnect(QString addr)
 
     mControl->setRemoteAddressType(QLowEnergyController::RandomAddress);
 
-    connect(mControl, SIGNAL(serviceDiscovered(QBluetoothUuid)),
-            this, SLOT(serviceDiscovered(QBluetoothUuid)));
+    connect(mControl, SIGNAL(RemoteServiceDiscovered(QBluetoothUuid)),
+            this, SLOT(RemoteServiceDiscovered(QBluetoothUuid)));
     connect(mControl, SIGNAL(discoveryFinished()),
             this, SLOT(serviceScanDone()));
-    connect(mControl, SIGNAL(error(QLowEnergyController::Error)),
+    connect(mControl, SIGNAL(errorOccurred(QLowEnergyController::Error)),
             this, SLOT(controllerError(QLowEnergyController::Error)));
     connect(mControl, SIGNAL(connected()),
             this, SLOT(deviceConnected()));
@@ -223,7 +223,7 @@ void BleUart::deviceScanError(QBluetoothDeviceDiscoveryAgent::Error e)
     emit bleError(errorStr);
 }
 
-void BleUart::serviceDiscovered(const QBluetoothUuid &gatt)
+void BleUart::RemoteServiceDiscovered(const QBluetoothUuid &gatt)
 {
     if (gatt==QBluetoothUuid(QUuid(mServiceUuid))){
         qDebug() << "BLE UART service found!";
@@ -244,7 +244,7 @@ void BleUart::serviceScanDone()
 
         connect(mService, SIGNAL(stateChanged(QLowEnergyService::ServiceState)),
                 this, SLOT(serviceStateChanged(QLowEnergyService::ServiceState)));
-        connect(mService, SIGNAL(error(QLowEnergyService::ServiceError)),
+        connect(mService, SIGNAL(errorOccurred(QLowEnergyService::ServiceError)),
                 this, SLOT(serviceError(QLowEnergyService::ServiceError)));
         connect(mService, SIGNAL(characteristicChanged(QLowEnergyCharacteristic,QByteArray)),
                 this, SLOT(updateData(QLowEnergyCharacteristic,QByteArray)));
@@ -280,7 +280,7 @@ void BleUart::deviceDisconnected()
 
 void BleUart::serviceStateChanged(QLowEnergyService::ServiceState s)
 {
-    // A descriptor can only be written if the service is in the ServiceDiscovered state
+    // A descriptor can only be written if the service is in the RemoteServiceDiscovered state
     switch (s) {
     case QLowEnergyService::InvalidService: {
         //this gets triggered when a connected device is shutoff or goes out of BLE range
@@ -288,7 +288,7 @@ void BleUart::serviceStateChanged(QLowEnergyService::ServiceState s)
         emit unintentionalDisconnect();
         break;
     }
-    case QLowEnergyService::ServiceDiscovered: {
+    case QLowEnergyService::RemoteServiceDiscovered: {
         //looking for the TX characteristic
         const QLowEnergyCharacteristic txChar = mService->characteristic(
                     QBluetoothUuid(QUuid(mTxUuid)));
@@ -382,7 +382,7 @@ void BleUart::init()
 
     connect(mDeviceDiscoveryAgent, SIGNAL(deviceDiscovered(const QBluetoothDeviceInfo&)),
             this, SLOT(addDevice(const QBluetoothDeviceInfo&)));
-    connect(mDeviceDiscoveryAgent, SIGNAL(error(QBluetoothDeviceDiscoveryAgent::Error)),
+    connect(mDeviceDiscoveryAgent, SIGNAL(errorOccurred(QBluetoothDeviceDiscoveryAgent::Error)),
             this, SLOT(deviceScanError(QBluetoothDeviceDiscoveryAgent::Error)));
     connect(mDeviceDiscoveryAgent, SIGNAL(finished()), this, SLOT(scanFinished()));
 

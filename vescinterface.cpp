@@ -142,7 +142,7 @@ VescInterface::VescInterface(QObject *parent) : QObject(parent)
 
     connect(mSerialPort, SIGNAL(readyRead()),
             this, SLOT(serialDataAvailable()));
-    connect(mSerialPort, SIGNAL(error(QSerialPort::SerialPortError)),
+    connect(mSerialPort, SIGNAL(errorOccurred(QSerialPort::SerialPortError)),
             this, SLOT(serialPortError(QSerialPort::SerialPortError)));
 #endif
 
@@ -168,14 +168,14 @@ VescInterface::VescInterface(QObject *parent) : QObject(parent)
     connect(mTcpSocket, SIGNAL(connected()), this, SLOT(tcpInputConnected()));
     connect(mTcpSocket, SIGNAL(disconnected()),
             this, SLOT(tcpInputDisconnected()));
-    connect(mTcpSocket, SIGNAL(error(QAbstractSocket::SocketError)),
+    connect(mTcpSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)),
             this, SLOT(tcpInputError(QAbstractSocket::SocketError)));
 
     // UDP
     mUdpSocket = new QUdpSocket(this);
     mUdpConnected = false;
     connect(mUdpSocket, SIGNAL(readyRead()), this, SLOT(udpInputDataAvailable()));
-    connect(mUdpSocket, SIGNAL(error(QAbstractSocket::SocketError)),
+    connect(mUdpSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)),
             this, SLOT(udpInputError(QAbstractSocket::SocketError)));
 
     // BLE
@@ -3137,7 +3137,7 @@ void VescInterface::tcpInputConnected()
         devNow.password = mLastTcpHubVescPass;
 
         bool found = false;
-        for (const auto &i: qAsConst(mTcpHubDevs)) {
+        for (const auto &i: std::as_const(mTcpHubDevs)) {
             auto dev = i.value<TCP_HUB_DEVICE>();
             if (dev.uuid() == devNow.uuid()) {
                 found = true;
@@ -4307,7 +4307,7 @@ bool VescInterface::updateTcpHubPassword(QString uuid, QString newPass)
 
 bool VescInterface::connectTcpHubUuid(QString uuid)
 {
-    for (const auto &i: qAsConst(mTcpHubDevs)) {
+    for (const auto &i: std::as_const(mTcpHubDevs)) {
         auto dev = i.value<TCP_HUB_DEVICE>();
         if (dev.uuid() == uuid) {
             connectTcpHub(dev.server, dev.port, dev.id, dev.password);

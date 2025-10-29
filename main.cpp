@@ -241,11 +241,6 @@ int main(int argc, char *argv[])
         Utility::setAppQColor("vescBlueDark", QColor(0,106,150));
     }
 
-    // DPI settings
-    // TODO: http://www.qcustomplot.com/index.php/support/forum/1344
-
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
-
 #ifdef HAS_BLUETOOTH
     qmlRegisterType<BleUart>("Vedder.vesc.bleuart", 1, 0, "BleUart");
 #else
@@ -283,12 +278,7 @@ int main(int argc, char *argv[])
     qRegisterMetaType<GNSS_DATA>();
     qRegisterMetaType<MiniMp3Dec>();
 
-#ifdef USE_MOBILE
-#ifndef DEBUG_BUILD
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-#endif
-#else
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+#ifndef USE_MOBILE
 
 #ifdef Q_OS_LINUX
     signal(SIGINT, m_cleanup);

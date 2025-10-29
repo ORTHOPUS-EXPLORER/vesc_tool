@@ -57,7 +57,7 @@ private slots:
     void scanFinished();
     void deviceScanError(QBluetoothDeviceDiscoveryAgent::Error e);
 
-    void serviceDiscovered(const QBluetoothUuid &);
+    void RemoteServiceDiscovered(const QBluetoothUuid &);
     void serviceScanDone();
     void controllerError(QLowEnergyController::Error);
     void deviceConnected();
